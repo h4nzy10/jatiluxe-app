@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:jatiluxe_app/service/l10n.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../constants/theme.dart';
 import '../service/api.dart';
 import 'customer/customer_main_nav.dart';
@@ -26,10 +27,21 @@ class _LoginPageState extends State<LoginPage> {
   static const int _maxAttempts = 5;
   static const Duration _lockDuration = Duration(seconds: 30);
 
+  // Persist the absolute expiry time so leaving the app (back button, logout
+  // or a cold start) cannot be used to bypass the lockout countdown.
+  static const String _lockUntilKey = 'login_lock_until';
+  static const String _failedAttemptsKey = 'login_failed_attempts';
+
   int _failedAttempts = 0;
   DateTime? _lockedUntil;
   int _remainingSeconds = 0;
   Timer? _countdownTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    _restoreLock();
+  }
 
   @override
   void dispose() {
@@ -37,6 +49,50 @@ class _LoginPageState extends State<LoginPage> {
     _emailController.dispose();
     _passwordController.dispose();
     super.dispose();
+  }
+
+  Future<void> _restoreLock() async {
+    final prefs = await SharedPreferences.getInstance();
+    final untilMs = prefs.getInt(_lockUntilKey);
+    final attempts = prefs.getInt(_failedAttemptsKey) ?? 0;
+    if (!mounted) return;
+
+    if (untilMs != null) {
+      final until = DateTime.fromMillisecondsSinceEpoch(untilMs);
+      final left = until.difference(DateTime.now()).inSeconds;
+      if (left > 0) {
+        setState(() {
+          _lockedUntil = until;
+          _remainingSeconds = left;
+          _failedAttempts = attempts;
+        });
+        _startCountdown();
+        return;
+      }
+      // The lock expired while the app was closed: start clean.
+      await _resetLock();
+      if (mounted) setState(() {});
+      return;
+    }
+
+    if (attempts > 0) {
+      setState(() => _failedAttempts = attempts);
+    }
+  }
+
+  Future<void> _clearPersistedLock() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_lockUntilKey);
+    await prefs.remove(_failedAttemptsKey);
+  }
+
+  Future<void> _resetLock() async {
+    _countdownTimer?.cancel();
+    _countdownTimer = null;
+    _lockedUntil = null;
+    _remainingSeconds = 0;
+    _failedAttempts = 0;
+    await _clearPersistedLock();
   }
 
   bool get _isLocked =>
@@ -74,8 +130,8 @@ class _LoginPageState extends State<LoginPage> {
 
       if (!mounted) return;
 
-      _failedAttempts = 0;
-      _lockedUntil = null;
+      await _resetLock();
+      if (!mounted) return;
 
       final user = profileResponse['user'];
       final role = user?['role']?.toString().toLowerCase();
@@ -96,7 +152,7 @@ class _LoginPageState extends State<LoginPage> {
     } catch (e) {
       if (!mounted) return;
       final errorMsg = e.toString().replaceFirst('Exception: ', '');
-      _handleFailedLogin(errorMsg);
+      await _handleFailedLogin(errorMsg);
     } finally {
       if (mounted) {
         setState(() => _isLoading = false);
@@ -104,7 +160,7 @@ class _LoginPageState extends State<LoginPage> {
     }
   }
 
-  void _handleFailedLogin(String message) {
+  Future<void> _handleFailedLogin(String message) async {
     final isRateLimited = message.contains('Terlalu banyak percobaan') ||
         message.contains('429');
 
@@ -113,8 +169,8 @@ class _LoginPageState extends State<LoginPage> {
             RegExp(r'(\d+) detik').firstMatch(message)?.group(1) ?? '',
           ) ??
           _lockDuration.inSeconds;
-      _startLock(seconds: parsedSeconds);
-      _showErrorSnackBar(message);
+      await _startLock(seconds: parsedSeconds);
+      if (mounted) _showErrorSnackBar(message);
       return;
     }
 
@@ -123,17 +179,22 @@ class _LoginPageState extends State<LoginPage> {
         message.contains('salah');
 
     if (!isCredentialError) {
-      _showErrorSnackBar(message);
+      if (mounted) _showErrorSnackBar(message);
       return;
     }
 
     _failedAttempts += 1;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_failedAttemptsKey, _failedAttempts);
+    if (!mounted) return;
 
     if (_failedAttempts >= _maxAttempts) {
-      _startLock();
-      _showErrorSnackBar(
-        'Terlalu banyak kata sandi salah. Login ditunda selama ${_lockDuration.inSeconds} detik.',
-      );
+      await _startLock();
+      if (mounted) {
+        _showErrorSnackBar(
+          'Terlalu banyak kata sandi salah. Login ditunda selama ${_lockDuration.inSeconds} detik.',
+        );
+      }
       return;
     }
 
@@ -142,11 +203,23 @@ class _LoginPageState extends State<LoginPage> {
     );
   }
 
-  void _startLock({int? seconds}) {
+  Future<void> _startLock({int? seconds}) async {
     if (!mounted) return;
     final lockSeconds = seconds ?? _lockDuration.inSeconds;
-    _lockedUntil = DateTime.now().add(Duration(seconds: lockSeconds));
+    final until = DateTime.now().add(Duration(seconds: lockSeconds));
+    _lockedUntil = until;
     _remainingSeconds = lockSeconds;
+
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_lockUntilKey, until.millisecondsSinceEpoch);
+    await prefs.setInt(_failedAttemptsKey, _failedAttempts);
+    if (!mounted) return;
+
+    _startCountdown();
+    setState(() {});
+  }
+
+  void _startCountdown() {
     _countdownTimer?.cancel();
     _countdownTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (!mounted) {
@@ -154,10 +227,18 @@ class _LoginPageState extends State<LoginPage> {
         return;
       }
 
-      final left = _lockedUntil!.difference(DateTime.now()).inSeconds;
+      final lockedUntil = _lockedUntil;
+      if (lockedUntil == null) {
+        timer.cancel();
+        _countdownTimer = null;
+        return;
+      }
+
+      final left = lockedUntil.difference(DateTime.now()).inSeconds;
       if (left <= 0) {
         timer.cancel();
         _countdownTimer = null;
+        _resetLock();
         setState(() {
           _lockedUntil = null;
           _remainingSeconds = 0;
@@ -168,7 +249,6 @@ class _LoginPageState extends State<LoginPage> {
 
       setState(() => _remainingSeconds = left);
     });
-    setState(() {});
   }
 
   void _showErrorSnackBar(String message) {

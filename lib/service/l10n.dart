@@ -95,6 +95,9 @@ class AppL10n {
     'Subtotal': 'Subtotal',
     'Pengiriman': 'Pengiriman',
     'Total': 'Total',
+    'Token not found from server.': 'Token tidak diterima dari server.',
+    'Minimal 6 characters': 'Minimal 6 karakter',
+    'Seller': 'Penjual',
   };
 
   /// Indonesian literals in the source code translated to English.
@@ -443,6 +446,93 @@ class AppL10n {
         'Example: Solid Trembesi Teak Dining Table',
     'Standar JatiLuxe: Setiap produk kayu jati yang didaftarkan wajib mencantumkan jenis jati (TPK Perhutani / Jati Emas) serta difoto dengan pencahayaan alami tanpa manipulasi warna serat.':
         'JatiLuxe standard: every listed teak product must state the teak type (TPK Perhutani / Jati Emas) and be photographed in natural lighting without altering the grain color.',
+
+    // Checkout (these used to live in _indonesian with identical values, so
+    // they never became English when the language was switched).
+    'Pembayaran': 'Payment',
+    'Alamat Pengiriman': 'Shipping Address',
+    'Metode Pengiriman': 'Shipping Method',
+    'Pengiriman': 'Shipping',
+    'Ekspres': 'Express',
+    'Standar': 'Standard',
+    'Transfer Bank': 'Bank Transfer',
+    'E-Wallet': 'E-Wallet',
+    'Cash on Delivery': 'Cash on Delivery',
+    'Ringkasan & Konfirmasi': 'Summary & Confirmation',
+    'Tidak ada produk dipilih': 'No products selected',
+    'Kembali ke keranjang': 'Back to cart',
+    'Pesanan berhasil dibuat': 'Order placed successfully',
+    'Gagal membuat pesanan': 'Failed to create order',
+    'Metode pembayaran wajib dipilih': 'A payment method is required',
+    'Konfirmasi & Bayar': 'Confirm & Pay',
+    'Transfer ke rekening toko': 'Transfer to the store account',
+    'Via aplikasi e-wallet': 'Via e-wallet app',
+    'Bayar langsung saat barang tiba': 'Pay on delivery',
+    'Minimal 6 characters': 'At least 6 characters',
+
+    // Common labels, dialogs and snackbars
+    'Produk': 'Products',
+    'Pesanan': 'Orders',
+    'Kembali': 'Back',
+    'Batalkan': 'Cancel',
+    'Konfirmasi Terima': 'Confirm Receipt',
+    'Lihat Detail': 'View Details',
+    'Belum dipilih': 'Not selected',
+    'Pesanan berhasil dibatalkan': 'Order cancelled successfully',
+    'Bukti penerimaan berhasil dikirim ke pengrajin':
+        'Receipt proof sent to the artisan successfully',
+    'Pelanggan': 'Customer',
+    'Pelanggan JatiLuxe': 'JatiLuxe Customer',
+
+    // Order timeline
+    'Pesanan Dibuat': 'Order Placed',
+    'Menunggu penyelesaian pembayaran': 'Awaiting payment completion',
+    'Diproses Pengrajin': 'Prepared by Artisan',
+    'Furnitur disiapkan & dikemas untuk armada':
+        'Furniture prepared & packed for the courier',
+    'Dalam Pengiriman': 'In Delivery',
+    'Armada menuju alamat tujuan Anda': 'Courier is heading to your address',
+    'Pesanan Tiba': 'Order Arrived',
+    'Diterima oleh kolektor': 'Received by the collector',
+    'Menunggu Pembayaran': 'Awaiting Payment',
+
+    // Seller delivery / inventory
+    'Status armada diperbarui ke': 'Fleet status updated to',
+    'Pesanan telah diselesaikan': 'Order completed',
+    'Karya jati berhasil diperbarui': 'Teak piece updated successfully',
+    'Karya mebel jati berhasil didaftarkan ke etalase':
+        'Teak furniture piece added to the catalog',
+    'Perbarui Karya Jati': 'Update Teak Piece',
+    'Tambah Karya Jati Baru': 'Add New Teak Piece',
+    'Hapus Karya Jati': 'Delete Teak Piece',
+    'Delete Karya Jati': 'Delete Teak Piece',
+    'Kategori saat ini': 'Current category',
+    'Mebel Jati': 'Teak Furniture',
+    'Kayu Jati': 'Teak Wood',
+
+    // Wood species & categories
+    'Jati TPK Perhutani': 'Teak TPK Perhutani',
+    'Jati TPK Rakyat': 'Teak TPK Community',
+    'Jati Emas': 'Golden Teak',
+    'Jati Belanda': 'Dutch Teak',
+    'Jati Jawa Kuno': 'Ancient Javanese Teak',
+    'Jati Jawa': 'Javanese Teak',
+    'Jati Madura': 'Madura Teak',
+    'Jati Muna': 'Muna Teak',
+    'Jati Sulawesi': 'Sulawesi Teak',
+    'Jati Kuning': 'Yellow Teak',
+    'Mahoni': 'Mahogany',
+    'Trembesi': 'Rain Tree',
+    'Kursi & Sofa': 'Chairs & Sofas',
+    'Meja': 'Tables',
+    'Lemari & Rak': 'Cabinets & Shelves',
+    'Tempat Tidur': 'Beds',
+    'Dekorasi & Ukir': 'Decor & Carvings',
+    'Furnitur': 'Furniture',
+
+    // Onboarding
+    'Tambah karya jati maupun kayu pilihan lain lengkap dengan foto, kategori, spesifikasi, harga, dan stok.':
+        'Add teak pieces and other selected wood with photos, categories, specifications, prices, and stock.',
   };
 
   /// Ordered phrase replacements for interpolated strings. Longer, more
@@ -483,6 +573,12 @@ class AppL10n {
     ('Gagal mengambil foto: ', 'Failed to take photo: '),
     ('Gagal menyimpan profil: ', 'Failed to save profile: '),
     ('Gagal menyimpan: ', 'Failed to save: '),
+    ('Status armada diperbarui ke ', 'Fleet status updated to '),
+    ('Gagal menyelesaikan pesanan: ', 'Failed to complete order: '),
+    ('Gagal memperbarui status: ', 'Failed to update status: '),
+    (' wajib diisi', ' is required'),
+    (' produk', ' products'),
+    (' unit', ' units'),
     ('Stok: ', 'Stock: '),
     ('Terjual oleh ', 'Sold by '),
     ('Oleh ', 'By '),

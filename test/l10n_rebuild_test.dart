@@ -247,4 +247,55 @@ void main() {
       'Are you sure you want to log out of this account?',
     );
   });
+
+  test('checkout, order and seller strings are translated to English', () {
+    const en = Locale('en');
+    expect(AppL10n.translate('Pembayaran', en), 'Payment');
+    expect(AppL10n.translate('Alamat Pengiriman', en), 'Shipping Address');
+    expect(AppL10n.translate('Metode Pengiriman', en), 'Shipping Method');
+    expect(
+      AppL10n.translate('Ringkasan & Konfirmasi', en),
+      'Summary & Confirmation',
+    );
+    expect(
+      AppL10n.translate('Pesanan berhasil dibuat', en),
+      'Order placed successfully',
+    );
+    expect(AppL10n.translate('Kembali ke keranjang', en), 'Back to cart');
+    expect(AppL10n.translate('Konfirmasi & Bayar', en), 'Confirm & Pay');
+    expect(AppL10n.translate('Pesanan', en), 'Orders');
+    expect(AppL10n.translate('Produk', en), 'Products');
+    expect(AppL10n.translate('Kembali', en), 'Back');
+    expect(AppL10n.translate('Batalkan', en), 'Cancel');
+    expect(
+      AppL10n.translate('Pesanan berhasil dibatalkan', en),
+      'Order cancelled successfully',
+    );
+    expect(
+      AppL10n.translate('Bukti penerimaan berhasil dikirim ke pengrajin', en),
+      'Receipt proof sent to the artisan successfully',
+    );
+    expect(AppL10n.translate('Pesanan Dibuat', en), 'Order Placed');
+    expect(AppL10n.translate('Dalam Pengiriman', en), 'In Delivery');
+    expect(AppL10n.translate('Pesanan Tiba', en), 'Order Arrived');
+    expect(AppL10n.translate('Pelanggan', en), 'Customer');
+    expect(AppL10n.translate('Pelanggan JatiLuxe', en), 'JatiLuxe Customer');
+    expect(
+      AppL10n.translate('Karya jati berhasil diperbarui', en),
+      'Teak piece updated successfully',
+    );
+    expect(
+      AppL10n.translate('Perbarui Karya Jati', en),
+      'Update Teak Piece',
+    );
+    expect(AppL10n.translate('Delete Karya Jati', en), 'Delete Teak Piece');
+    expect(AppL10n.translate('Jati Emas', en), 'Golden Teak');
+    expect(AppL10n.translate('Kursi & Sofa', en), 'Chairs & Sofas');
+    expect(AppL10n.translate('2 produk', en), '2 products');
+    expect(AppL10n.translate('Alamat wajib diisi', en), 'Address is required');
+    expect(
+      AppL10n.translate('Status armada diperbarui ke "Dikirim"', en),
+      'Fleet status updated to "Out for delivery"',
+    );
+  });
 }

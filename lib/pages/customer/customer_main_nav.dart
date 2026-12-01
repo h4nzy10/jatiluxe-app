@@ -131,6 +131,50 @@ class _CustomerMainNavState extends State<CustomerMainNav> {
   }
 
   Future<void> _logout(BuildContext context) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: AppColors.surfaceElevated,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: const BorderSide(color: AppColors.surfaceBorder, width: 0.8),
+        ),
+        title: const TText(
+          'Konfirmasi Keluar',
+          style: TextStyle(
+            color: AppColors.ivorySilk,
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        content: const TText(
+          'Apakah Anda yakin ingin keluar dari akun ini?',
+          style: TextStyle(color: AppColors.ashGrey, fontSize: 13),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const TText(
+              'Batal',
+              style: TextStyle(color: AppColors.ashGrey),
+            ),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.error,
+              foregroundColor: AppColors.ivorySilk,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
+            ),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const TText('Keluar'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !context.mounted) return;
     await ApiService.logout();
     if (!context.mounted) return;
     Navigator.pushAndRemoveUntil(

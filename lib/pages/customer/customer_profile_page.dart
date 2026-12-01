@@ -658,7 +658,7 @@ class _CustomerProfilePageState extends State<CustomerProfilePage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
+              TText(
                 _customerName.isNotEmpty ? _customerName : 'Pelanggan JatiLuxe',
                 style: const TextStyle(
                   color: AppColors.ivorySilk,
